@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemedicine - Online Consultation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .doctor-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .call-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .pulse-animation {
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
+            70% { transform: scale(1.08); box-shadow: 0 0 0 30px rgba(59, 130, 246, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        .avatar-ring {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 6px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <!-- Grid of Doctors -->
+    <main class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Doctor 1 -->
+        <div class="doctor-card bg-white rounded-3xl overflow-hidden shadow-sm" onclick="startCall('Dr. James Miller', 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop" alt="Doctor" class="w-full h-72 object-cover">
+            <div class="p-5 text-center">
+                <h3 class="font-semibold text-lg text-slate-800">Dr. James Miller</h3>
+            </div>
+        </div>
+
+        <!-- Doctor 2 -->
+        <div class="doctor-card bg-white rounded-3xl overflow-hidden shadow-sm" onclick="startCall('Dr. Emily Thompson', 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop" alt="Doctor" class="w-full h-72 object-cover">
+            <div class="p-5 text-center">
+                <h3 class="font-semibold text-lg text-slate-800">Dr. Emily Thompson</h3>
+            </div>
+        </div>
+
+        <!-- Doctor 3 -->
+        <div class="doctor-card bg-white rounded-3xl overflow-hidden shadow-sm" onclick="startCall('Dr. Robert Davis', 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop" alt="Doctor" class="w-full h-72 object-cover">
+            <div class="p-5 text-center">
+                <h3 class="font-semibold text-lg text-slate-800">Dr. Robert Davis</h3>
+            </div>
+        </div>
+
+        <!-- Doctor 4 -->
+        <div class="doctor-card bg-white rounded-3xl overflow-hidden shadow-sm" onclick="startCall('Dr. Sarah Wilson', 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=500&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=500&fit=crop" alt="Doctor" class="w-full h-72 object-cover">
+            <div class="p-5 text-center">
+                <h3 class="font-semibold text-lg text-slate-800">Dr. Sarah Wilson</h3>
+            </div>
+        </div>
+    </main>
+
+    <!-- Calling Screen -->
+    <div id="callScreen" class="call-screen flex flex-col items-center justify-center text-white">
+        <div class="absolute inset-0 bg-slate-900 opacity-40"></div>
+        
+        <div class="relative z-10 flex flex-col items-center">
+            <div class="avatar-ring pulse-animation mb-8">
+                <img id="callingDoctorImg" src="" alt="Doctor" class="w-full h-full rounded-full object-cover border-4 border-white shadow-xl">
+            </div>
+            
+            <h2 id="callingDoctorName" class="text-4xl font-bold mb-3 tracking-tight">Doctor Name</h2>
+            <p id="callStatus" class="text-xl font-light opacity-90 mb-16">Connecting...</p>
+            
+            <div class="flex gap-10">
+                <!-- Decline Button -->
+                <button onclick="endCall()" class="bg-red-500 hover:bg-red-600 p-7 rounded-full transition-all hover:scale-110 active:scale-95 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.209.688l-1.139 3.418a17.142 17.142 0 01-5.903-5.903l3.418-1.139a1 1 0 00.688-1.209L10.23 4.684a1 1 0 00-.948-.684H5z" />
+                    </svg>
+                </button>
+                
+                <!-- Mute Button -->
+                <button class="bg-white/20 backdrop-blur-xl p-7 rounded-full hover:bg-white/30 transition-all hover:scale-110 active:scale-95 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval = null;
+
+        function startCall(name, imgSrc) {
+            const screen = document.getElementById('callScreen');
+            const docName = document.getElementById('callingDoctorName');
+            const docImg = document.getElementById('callingDoctorImg');
+            const status = document.getElementById('callStatus');
+
+            docName.innerText = name;
+            docImg.src = imgSrc;
+            status.innerText = "Connecting...";
+            
+            screen.style.display = 'flex';
+
+            // Simulate call answer after 2.5 seconds
+            setTimeout(() => {
+                if (screen.style.display === 'flex') {
+                    status.innerText = "On Air 00:00";
+                    startTimer(status);
+                }
+            }, 2500);
+        }
+
+        function endCall() {
+            const screen = document.getElementById('callScreen');
+            screen.style.display = 'none';
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function startTimer(element) {
+            let seconds = 0;
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                if (document.getElementById('callScreen').style.display === 'none') {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                seconds++;
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+                element.innerText = `On Air ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
